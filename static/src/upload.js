@@ -80,6 +80,12 @@
     }
   }
 
+  function showResponse() {
+    document.open();
+    document.write(request.responseText);
+    document.close();
+  }
+
   form.addEventListener('submit', function (event) {
     if (!fileInput || !fileInput.files.length) return;   // Let the normal form report the error.
 
@@ -109,15 +115,16 @@
           var payload = JSON.parse(request.responseText);
           if (payload && payload.redirect) target = payload.redirect;
         } catch (e) { /* the response was not JSON */ }
-        window.location.href = target;
+        // Quick upload has no next page: the answer itself holds the link,
+        // or the form with its errors.
+        if (target) window.location.href = target;
+        else showResponse();
         return;
       }
 
       // Validation error: the server returns the form HTML with the messages.
       if (request.status === 422 || request.status === 400) {
-        document.open();
-        document.write(request.responseText);
-        document.close();
+        showResponse();
         return;
       }
       fail(messages.failed || 'Upload failed');
